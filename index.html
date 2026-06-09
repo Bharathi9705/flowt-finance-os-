@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Flowt — Personal Finance OS</title>
+<link rel="stylesheet" href="style.css"/>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════
+     AUTH SCREEN  (shown before login)
+═══════════════════════════════════════════ -->
+<div class="auth-screen" id="authScreen">
+  <div class="auth-bg">
+    <div class="auth-orb auth-orb-1"></div>
+    <div class="auth-orb auth-orb-2"></div>
+    <div class="auth-orb auth-orb-3"></div>
+    <canvas id="authParticles"></canvas>
+  </div>
+
+  <div class="auth-card" id="authCard">
+
+    <!-- Brand -->
+    <div class="auth-brand">
+      <div class="auth-brand-icon">
+        <svg viewBox="0 0 32 32" fill="none">
+          <defs><linearGradient id="alg" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse"><stop stop-color="#8B5CF6"/><stop offset="1" stop-color="#EC4899"/></linearGradient></defs>
+          <path d="M16 4C9.373 4 4 9.373 4 16s5.373 12 12 12 12-5.373 12-12S22.627 4 16 4z" fill="url(#alg)" opacity=".18"/>
+          <path d="M16 10v12M12 13l4-3 4 3M12 17l4-3 4 3" stroke="url(#alg)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div>
+        <h1 class="auth-brand-name">Flowt</h1>
+        <p class="auth-brand-tag">Personal Finance OS</p>
+      </div>
+    </div>
+
+    <!-- Tab switcher -->
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="loginTab" onclick="showLogin()">Sign In</button>
+      <button class="auth-tab" id="signupTab" onclick="showSignup()">Create Account</button>
+    </div>
+
+    <!-- LOGIN FORM -->
+    <div class="auth-form" id="loginForm">
+      <button class="google-btn" id="googleSignInBtn">
+        <svg viewBox="0 0 24 24" width="18" height="18"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+        Continue with Google
+      </button>
+
+      <div class="auth-divider"><span>or sign in with email</span></div>
+
+      <div class="auth-field">
+        <label>Email address</label>
+        <input type="email" id="loginEmail" placeholder="you@example.com" autocomplete="email"/>
+      </div>
+      <div class="auth-field">
+        <label>Password</label>
+        <input type="password" id="loginPassword" placeholder="••••••••" autocomplete="current-password"/>
+        <button class="forgot-btn" onclick="showForgot()">Forgot password?</button>
+      </div>
+
+      <div class="auth-remember">
+        <label class="auth-check-label">
+          <input type="checkbox" id="rememberMe"/>
+          <span class="auth-checkmark"></span>
+          Remember me
+        </label>
+      </div>
+
+      <p class="auth-error" id="loginError"></p>
+
+      <button class="auth-submit-btn" id="loginBtn">
+        <span id="loginBtnLabel">Sign In</span>
+        <div class="auth-spinner" id="loginSpinner" style="display:none"></div>
+      </button>
+
+      <p class="auth-switch">Don't have an account? <a onclick="showSignup()">Create one free</a></p>
+    </div>
+
+    <!-- SIGNUP FORM -->
+    <div class="auth-form" id="signupForm" style="display:none">
+      <button class="google-btn" id="googleSignUpBtn">
+        <svg viewBox="0 0 24 24" width="18" height="18"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+        Sign up with Google
+      </button>
+
+      <div class="auth-divider"><span>or create with email</span></div>
+
+      <div class="auth-field">
+        <label>Full Name</label>
+        <input type="text" id="signupName" placeholder="Your full name" autocomplete="name"/>
+      </div>
+      <div class="auth-field">
+        <label>Email address</label>
+        <input type="email" id="signupEmail" placeholder="you@example.com" autocomplete="email"/>
+      </div>
+      <div class="auth-field">
+        <label>Password <span class="auth-hint">(min 6 characters)</span></label>
+        <input type="password" id="signupPassword" placeholder="Create a strong password" autocomplete="new-password"/>
+      </div>
+      <div class="auth-field">
+        <label>Confirm Password</label>
+        <input type="password" id="signupConfirm" placeholder="Repeat your password" autocomplete="new-password"/>
+      </div>
+
+      <p class="auth-error" id="signupError"></p>
+
+      <button class="auth-submit-btn" id="signupBtn">
+        <span id="signupBtnLabel">Create Account</span>
+        <div class="auth-spinner" id="signupSpinner" style="display:none"></div>
+      </button>
+
+      <p class="auth-switch">Already have an account? <a onclick="showLogin()">Sign in</a></p>
+    </div>
+
+    <!-- FORGOT PASSWORD FORM -->
+    <div class="auth-form" id="forgotForm" style="display:none">
+      <div class="forgot-icon">📧</div>
+      <h3 class="forgot-title">Reset Password</h3>
+      <p class="forgot-sub">Enter your email and we'll send a reset link</p>
+      <div class="auth-field">
+        <label>Email address</label>
+        <input type="email" id="forgotEmail" placeholder="you@example.com"/>
+      </div>
+      <p class="auth-error" id="forgotError"></p>
+      <p class="auth-success" id="forgotSuccess"></p>
+      <button class="auth-submit-btn" id="forgotBtn">
+        <span id="forgotBtnLabel">Send Reset Link</span>
+        <div class="auth-spinner" id="forgotSpinner" style="display:none"></div>
+      </button>
+      <p class="auth-switch"><a onclick="showLogin()">← Back to Sign In</a></p>
+    </div>
+
+    <p class="auth-footer">By continuing, you agree to our Terms of Service and Privacy Policy</p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     LOADING SCREEN
+═══════════════════════════════════════════ -->
+<div class="loading-screen" id="loadingScreen" style="display:none">
+  <div class="loading-logo">
+    <svg viewBox="0 0 48 48" fill="none" width="48" height="48">
+      <defs><linearGradient id="llg" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse"><stop stop-color="#8B5CF6"/><stop offset="1" stop-color="#EC4899"/></linearGradient></defs>
+      <path d="M24 6C14.06 6 6 14.06 6 24s8.06 18 18 18 18-8.06 18-18S33.94 6 24 6z" fill="url(#llg)" opacity=".15"/>
+      <path d="M24 15v18M18 19.5l6-4.5 6 4.5M18 25.5l6-4.5 6 4.5" stroke="url(#llg)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <span>flowt</span>
+  </div>
+  <div class="loading-bar"><div class="loading-bar-fill" id="loadingBarFill"></div></div>
+  <p class="loading-msg" id="loadingMsg">Loading your finances…</p>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     MAIN APP  (shown after login)
+═══════════════════════════════════════════ -->
+<div class="app-screen" id="appScreen" style="display:none">
+  <canvas id="particleCanvas"></canvas>
+  <div class="bg-gradient-mesh"></div>
+
+  <!-- Notification Panel -->
+  <div class="notif-panel" id="notifPanel">
+    <div class="notif-header">
+      <span class="notif-title">Notifications</span>
+      <button class="notif-clear" id="notifClear">Clear all</button>
+    </div>
+    <div class="notif-list" id="notifList"><div class="notif-empty">All caught up! 🎉</div></div>
+  </div>
+  <div class="notif-backdrop" id="notifBackdrop"></div>
+
+  <!-- Global Search -->
+  <div class="search-overlay" id="searchOverlay">
+    <div class="search-modal">
+      <div class="search-modal-bar">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="9" r="5"/><path d="M14 14l3 3"/></svg>
+        <input id="globalSearchInput" type="text" placeholder="Search transactions, categories…" autocomplete="off"/>
+        <kbd>ESC</kbd>
+      </div>
+      <div class="search-results" id="globalSearchResults"><div class="search-hint">Start typing to search…</div></div>
+    </div>
+  </div>
+
+  <!-- Profile Panel -->
+  <div class="profile-panel" id="profilePanel">
+    <div class="profile-panel-inner">
+      <div class="profile-panel-top">
+        <div class="pp-avatar" id="ppAvatar">A</div>
+        <div class="pp-info">
+          <p class="pp-name" id="ppName">User</p>
+          <p class="pp-email" id="ppEmail">user@flowt.app</p>
+          <span class="pp-badge">✦ Premium</span>
+        </div>
+      </div>
+      <div class="pp-sep"></div>
+      <button class="pp-btn" id="ppSettingsBtn"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="2.5"/><path d="M10 2v2M10 16v2M2 10h2M16 10h2"/></svg>Account Settings</button>
+      <button class="pp-btn danger" id="ppSignOutBtn"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3h4v14h-4M8 13l4-3-4-3M3 10h9"/></svg>Sign Out</button>
+    </div>
+  </div>
+  <div class="panel-backdrop" id="profileBackdrop"></div>
+
+  <div class="app-shell" id="appShell">
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-inner">
+        <div class="sidebar-top">
+          <div class="brand">
+            <div class="brand-orb">
+              <svg viewBox="0 0 32 32" fill="none"><defs><linearGradient id="blg" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse"><stop stop-color="#8B5CF6"/><stop offset="1" stop-color="#EC4899"/></linearGradient></defs><path d="M16 4C9.373 4 4 9.373 4 16s5.373 12 12 12 12-5.373 12-12S22.627 4 16 4z" fill="url(#blg)" opacity=".18"/><path d="M16 10v12M12 13l4-3 4 3M12 17l4-3 4 3" stroke="url(#blg)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="brand-text"><span class="brand-name">Flowt</span><span class="brand-tag">Finance OS</span></div>
+          </div>
+          <button class="collapse-btn" id="sidebarCollapseBtn"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M13 5l-5 5 5 5"/></svg></button>
+        </div>
+
+        <button class="sidebar-search-btn" id="sidebarSearchBtn">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="9" cy="9" r="5"/><path d="M14 14l3 3"/></svg>
+          <span>Search…</span><kbd>⌘K</kbd>
+        </button>
+
+        <p class="nav-label-sec">Main</p>
+        <nav class="nav">
+          <button class="nav-btn active" data-view="dashboard"><span class="nav-icon"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="2" y="2" width="7" height="7" rx="1.5"/><rect x="11" y="2" width="7" height="7" rx="1.5"/><rect x="2" y="11" width="7" height="7" rx="1.5"/><rect x="11" y="11" width="7" height="7" rx="1.5"/></svg></span><span class="nav-lbl">Dashboard</span></button>
+          <button class="nav-btn" data-view="analytics"><span class="nav-icon"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 14l4-5 3 3 4-6 3 3"/></svg></span><span class="nav-lbl">Analytics</span></button>
+          <button class="nav-btn" data-view="transactions"><span class="nav-icon"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="14" height="13" rx="2"/><path d="M7 8h6M7 11h4"/></svg></span><span class="nav-lbl">Transactions</span></button>
+          <button class="nav-btn" data-view="calendar"><span class="nav-icon"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="14" height="14" rx="2"/><path d="M3 8h14M8 3v5M12 3v5"/></svg></span><span class="nav-lbl">Calendar</span></button>
+        </nav>
+
+        <p class="nav-label-sec">Tools</p>
+        <nav class="nav">
+          <button class="nav-btn" data-view="budgets"><span class="nav-icon"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 10h16M6 6h8M4 14h12"/></svg></span><span class="nav-lbl">Budgets</span></button>
+          <button class="nav-btn" data-view="goals"><span class="nav-icon"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><circle cx="10" cy="10" r="3"/></svg></span><span class="nav-lbl">Goals</span></button>
+          <button class="nav-btn" data-view="recurring"><span class="nav-icon"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a6 6 0 0 1 6-6 6 6 0 0 1 5.2 3"/><path d="M16 10a6 6 0 0 1-6 6 6 6 0 0 1-5.2-3"/><path d="M15 7h2.5V4.5M5 13H2.5v2.5"/></svg></span><span class="nav-lbl">Recurring</span></button>
+          <button class="nav-btn" data-view="reports"><span class="nav-icon"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2h8l4 4v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z"/><path d="M12 2v4h4M7 11h6M7 14h4"/></svg></span><span class="nav-lbl">Reports</span></button>
+          <button class="nav-btn" data-view="insights"><span class="nav-icon"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="M10 7v3l2 2"/></svg></span><span class="nav-lbl">Insights</span></button>
+        </nav>
+
+        <p class="nav-label-sec">Account</p>
+        <nav class="nav">
+          <button class="nav-btn" data-view="add"><span class="nav-icon add-icon"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 4v12M4 10h12"/></svg></span><span class="nav-lbl">Add Entry</span></button>
+          <button class="nav-btn" data-view="settings"><span class="nav-icon"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="2.5"/><path d="M10 2v2M10 16v2M2 10h2M16 10h2M4.1 4.1l1.4 1.4M14.5 14.5l1.4 1.4M4.1 15.9l1.4-1.4M14.5 5.5l1.4-1.4"/></svg></span><span class="nav-lbl">Settings</span></button>
+        </nav>
+
+        <div class="sidebar-spacer"></div>
+
+        <div class="sidebar-footer">
+          <div class="storage-wrap">
+            <div class="storage-row"><span>Cloud Storage</span><span id="storageVal">0 KB</span></div>
+            <div class="storage-track"><div class="storage-fill" id="storageFill" style="width:1%"></div></div>
+          </div>
+          <div class="profile-card" id="profileCardBtn">
+            <div class="profile-avatar" id="sidebarAvatar">A</div>
+            <div class="profile-info">
+              <span class="profile-name" id="sidebarName">User</span>
+              <span class="profile-plan">✦ Premium</span>
+            </div>
+            <svg class="profile-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6l4 4 4-4"/></svg>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main" id="mainContent">
+      <div class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" id="mobileMenuBtn"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 5h14M3 10h14M3 15h14"/></svg></button>
+          <span class="topbar-crumb" id="topbarCrumb">Dashboard</span>
+        </div>
+        <div class="topbar-right">
+          <button class="topbar-btn" id="topbarSearchBtn"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="9" r="5"/><path d="M14 14l3 3"/></svg></button>
+          <button class="topbar-btn notif-btn" id="notifBtn"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2a6 6 0 0 1 6 6v3l1.5 2.5H2.5L4 11V8a6 6 0 0 1 6-6z"/><path d="M8 16a2 2 0 0 0 4 0"/></svg><span class="notif-dot" id="notifDot" style="display:none"></span></button>
+          <button class="topbar-avatar-btn" id="topbarAvatarBtn"><div class="topbar-avatar" id="topbarAvatar">A</div></button>
+        </div>
+      </div>
+
+      <!-- DASHBOARD -->
+      <section class="view active" id="view-dashboard">
+        <div class="view-header">
+          <div><p class="view-eye" id="dashGreeting">Good morning</p><h1 class="view-title">Dashboard</h1></div>
+          <div class="view-hd-right"><time class="view-date" id="currentDate"></time><button class="btn-primary" data-view="add"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 2v12M2 8h12"/></svg>Add Entry</button></div>
+        </div>
+        <div class="hero-card">
+          <div class="hero-glow"></div>
+          <div class="hero-content">
+            <div class="hero-left">
+              <p class="hero-lbl">NET BALANCE</p>
+              <h2 class="hero-bal" id="heroBalance">₹0.00</h2>
+              <div class="hero-chips">
+                <div class="hero-chip inc-chip"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9V3M3 6l3-3 3 3"/></svg><span id="hcIncome">₹0.00</span></div>
+                <div class="hero-chip exp-chip"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 3v6M3 6l3 3 3-3"/></svg><span id="hcExpense">₹0.00</span></div>
+              </div>
+              <div class="hero-trend"><span class="trend-badge positive" id="trendBadge">↑ 0%</span><span class="trend-lbl">vs last month</span></div>
+            </div>
+            <div class="hero-right">
+              <div class="health-ring">
+                <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="8"/><circle cx="50" cy="50" r="42" fill="none" stroke="url(#hg)" stroke-width="8" stroke-linecap="round" stroke-dasharray="264" stroke-dashoffset="264" id="healthArc" transform="rotate(-90 50 50)"/><defs><linearGradient id="hg" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#8B5CF6"/><stop offset="100%" stop-color="#EC4899"/></linearGradient></defs></svg>
+                <div class="health-center"><span id="healthNum">0</span><span>Score</span></div>
+              </div>
+              <p class="health-title">Financial Health</p>
+            </div>
+          </div>
+          <div class="hero-bar-track"><div class="hero-bar-fill" id="heroBar"></div></div>
+          <div class="hero-bar-row"><span id="heroBarLabel">Savings rate: 0%</span><span id="heroBarRight">₹0 saved this month</span></div>
+        </div>
+        <div class="stat-grid">
+          <div class="stat-card" data-color="green"><div class="stat-top"><span class="stat-icon green"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 16V4M4 10l6-6 6 6"/></svg></span><span class="stat-badge green" id="incBadge">—</span></div><p class="stat-val" id="dashIncome">₹0.00</p><p class="stat-lbl">Total Income</p><div class="sparkline" id="incSparkline"></div></div>
+          <div class="stat-card" data-color="pink"><div class="stat-top"><span class="stat-icon pink"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 4v12M4 10l6 6 6-6"/></svg></span><span class="stat-badge pink" id="expBadge">—</span></div><p class="stat-val" id="dashExpense">₹0.00</p><p class="stat-lbl">Total Expenses</p><div class="sparkline" id="expSparkline"></div></div>
+          <div class="stat-card" data-color="purple"><div class="stat-top"><span class="stat-icon purple"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 10a7 7 0 1 0 14 0 7 7 0 0 0-14 0z"/><path d="M10 7v3l2 2"/></svg></span><span class="stat-badge purple" id="savBadge">—</span></div><p class="stat-val" id="dashSavings">₹0.00</p><p class="stat-lbl">Net Savings</p><div class="sparkline" id="savSparkline"></div></div>
+          <div class="stat-card" data-color="cyan"><div class="stat-top"><span class="stat-icon cyan"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="14" height="13" rx="2"/><path d="M7 8h6M7 11h4"/></svg></span><span class="stat-badge cyan" id="txBadge">—</span></div><p class="stat-val" id="dashTxCount">0</p><p class="stat-lbl">Transactions</p><div class="sparkline" id="txSparkline"></div></div>
+        </div>
+        <div id="dashBudgetAlerts"></div>
+        <div class="charts-row">
+          <div class="chart-card chart-lg"><div class="chart-hd"><h3 class="chart-title">Income vs Expenses</h3><div class="chart-leg"><span class="cleg inc">Income</span><span class="cleg exp">Expense</span></div></div><div class="line-chart-wrap" id="lineChartWrap"></div></div>
+          <div class="chart-card"><div class="chart-hd"><h3 class="chart-title">Spending Categories</h3></div><div class="donut-wrap" id="donutWrap"><div class="donut-empty">No expense data</div></div><div class="donut-leg" id="donutLegend"></div></div>
+        </div>
+        <div class="sec-hd"><h3 class="sec-title">Recent Activity</h3><button class="see-all-btn" data-view="transactions">View all <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button></div>
+        <ul class="tx-list" id="recentList"></ul>
+      </section>
+
+      <!-- ANALYTICS -->
+      <section class="view" id="view-analytics">
+        <div class="view-header"><div><p class="view-eye">Insights</p><h1 class="view-title">Analytics</h1></div><select class="period-sel" id="analyticsPeriod"><option value="all">All time</option><option value="month" selected>This month</option><option value="3months">Last 3 months</option><option value="year">This year</option></select></div>
+        <div class="analytics-grid">
+          <div class="chart-card a-full"><div class="chart-hd"><h3 class="chart-title">Monthly Trend</h3></div><div class="bar-chart-wrap" id="analyticsBarChart"></div></div>
+          <div class="chart-card"><div class="chart-hd"><h3 class="chart-title">Savings Rate</h3></div><div class="ring-wrap"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="10"/><circle cx="60" cy="60" r="50" fill="none" stroke="url(#rg)" stroke-width="10" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="314" id="savingsArc" transform="rotate(-90 60 60)"/><defs><linearGradient id="rg" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#8B5CF6"/><stop offset="100%" stop-color="#EC4899"/></linearGradient></defs></svg><div class="ring-center"><span id="savingsRingPct">0%</span><span>saved</span></div></div><p class="ring-note" id="savingsNote">Add transactions to see savings rate.</p></div>
+          <div class="chart-card"><div class="chart-hd"><h3 class="chart-title">Category Breakdown</h3></div><div class="cat-bars" id="analyticsCatBars"><div class="empty-msg">No data</div></div></div>
+          <div class="chart-card a-full"><div class="chart-hd"><h3 class="chart-title">Savings Growth</h3></div><div class="area-chart-wrap" id="savingsGrowthChart"></div></div>
+          <div class="chart-card a-full"><div class="chart-hd"><h3 class="chart-title">Budget Utilization</h3></div><div class="budget-util-wrap" id="budgetUtilChart"><div class="empty-msg">Set budgets to see utilization</div></div></div>
+        </div>
+      </section>
+
+      <!-- TRANSACTIONS -->
+      <section class="view" id="view-transactions">
+        <div class="view-header"><div><p class="view-eye">All Records</p><h1 class="view-title">Transactions</h1></div><button class="btn-primary" data-view="add"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 2v12M2 8h12"/></svg>Add Entry</button></div>
+        <div class="tx-toolbar">
+          <div class="tx-search"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="9" r="5"/><path d="M14 14l3 3"/></svg><input type="text" id="txSearchInput" placeholder="Search transactions…" autocomplete="off"/></div>
+          <div class="tx-filters"><button class="filter-chip active" data-filter="all">All</button><button class="filter-chip" data-filter="income">Income</button><button class="filter-chip" data-filter="expense">Expense</button></div>
+          <div class="tx-controls"><input type="date" class="ctrl-inp" id="txDateFrom"/><span class="ctrl-sep">→</span><input type="date" class="ctrl-inp" id="txDateTo"/><select class="ctrl-inp" id="txSort"><option value="date-desc">Newest</option><option value="date-asc">Oldest</option><option value="amount-desc">Highest</option><option value="amount-asc">Lowest</option></select></div>
+        </div>
+        <div class="tx-summary-bar" id="txSummaryBar"></div>
+        <div class="tx-bulk-bar" id="txBulkBar" style="display:none"><span id="txBulkCount">0 selected</span><button class="bulk-btn danger" id="txBulkDelete">Delete Selected</button><button class="bulk-btn" id="txBulkDeselect">Deselect All</button></div>
+        <ul class="tx-list" id="txList"></ul>
+      </section>
+
+      <!-- CALENDAR -->
+      <section class="view" id="view-calendar">
+        <div class="view-header"><div><p class="view-eye">Timeline</p><h1 class="view-title">Calendar</h1></div><div class="cal-nav"><button class="cal-nav-btn" id="calPrev"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 4L6 8l4 4"/></svg></button><span class="cal-month-lbl" id="calMonthLabel"></span><button class="cal-nav-btn" id="calNext"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 4l4 4-4 4"/></svg></button></div></div>
+        <div class="calendar-grid" id="calendarGrid"></div>
+        <div class="cal-day-detail" id="calDayDetail" style="display:none"><h4 class="cal-detail-title" id="calDetailTitle"></h4><ul class="tx-list" id="calDetailList"></ul></div>
+      </section>
+
+      <!-- BUDGETS -->
+      <section class="view" id="view-budgets">
+        <div class="view-header"><div><p class="view-eye">Monthly Limits</p><h1 class="view-title">Budgets</h1></div><button class="btn-primary" id="newBudgetBtn"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 2v12M2 8h12"/></svg>New Budget</button></div>
+        <div class="budgets-ov" id="budgetsOverview"></div>
+        <div class="budget-cards-grid" id="budgetCardsGrid"></div>
+      </section>
+
+      <!-- GOALS -->
+      <section class="view" id="view-goals">
+        <div class="view-header"><div><p class="view-eye">Savings Goals</p><h1 class="view-title">Goals</h1></div><button class="btn-primary" id="newGoalBtn"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 2v12M2 8h12"/></svg>New Goal</button></div>
+        <div class="goals-grid" id="goalsGrid"></div>
+      </section>
+
+      <!-- RECURRING -->
+      <section class="view" id="view-recurring">
+        <div class="view-header"><div><p class="view-eye">Auto-Repeat</p><h1 class="view-title">Recurring</h1></div></div>
+        <div class="recurring-banner"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a6 6 0 0 1 6-6 6 6 0 0 1 5.2 3"/><path d="M16 10a6 6 0 0 1-6 6 6 6 0 0 1-5.2-3"/><path d="M15 7h2.5V4.5M5 13H2.5v2.5"/></svg><p>Recurring transactions are automatically applied when you log in. They sync across all your devices via Firebase.</p></div>
+        <ul class="tx-list" id="recurringList"></ul>
+      </section>
+
+      <!-- REPORTS -->
+      <section class="view" id="view-reports">
+        <div class="view-header"><div><p class="view-eye">Export & Summaries</p><h1 class="view-title">Reports</h1></div></div>
+        <div class="reports-grid">
+          <div class="report-card"><div class="report-icon purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2h10l6 6v14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg></div><h3>Monthly Summary</h3><p>Detailed income, expense & savings for the current month</p><button class="btn-report" id="exportMonthlyBtn">Generate Report</button></div>
+          <div class="report-card"><div class="report-icon cyan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></div><h3>Annual Summary</h3><p>Year-at-a-glance overview with monthly comparisons</p><button class="btn-report" id="exportAnnualBtn">Generate Report</button></div>
+          <div class="report-card"><div class="report-icon green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 11l4 4 4-4M4 19h16"/></svg></div><h3>Export CSV</h3><p>Download all transactions as a spreadsheet file</p><button class="btn-report" id="exportCSVBtn">Download CSV</button></div>
+          <div class="report-card"><div class="report-icon pink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6 3"/></svg></div><h3>Category Report</h3><p>Spending breakdown by category with budget comparison</p><button class="btn-report" id="exportCategoryBtn">Generate Report</button></div>
+        </div>
+        <div class="report-preview" id="reportPreview" style="display:none">
+          <div class="report-preview-hd"><h3 id="reportPreviewTitle"></h3><button class="report-close" id="reportClose">✕</button></div>
+          <div class="report-preview-body" id="reportPreviewBody"></div>
+        </div>
+      </section>
+
+      <!-- INSIGHTS -->
+      <section class="view" id="view-insights">
+        <div class="view-header"><div><p class="view-eye">AI-Powered</p><h1 class="view-title">Smart Insights</h1></div></div>
+        <div class="health-dashboard">
+          <div class="health-card"><h4>Spending Score</h4><div class="health-meter"><div class="health-fill" id="spendingFill"></div></div><p id="spendingScore">—</p></div>
+          <div class="health-card"><h4>Savings Score</h4><div class="health-meter"><div class="health-fill" id="savingsFill"></div></div><p id="savingsScore">—</p></div>
+          <div class="health-card"><h4>Budget Score</h4><div class="health-meter"><div class="health-fill" id="budgetFill"></div></div><p id="budgetScore">—</p></div>
+        </div>
+        <div class="insights-grid" id="insightsGrid"></div>
+      </section>
+
+      <!-- ADD ENTRY -->
+      <section class="view" id="view-add">
+        <div class="view-header"><div><p class="view-eye">New Record</p><h1 class="view-title">Add Entry</h1></div></div>
+        <div class="add-shell">
+          <div class="form-card">
+            <div class="type-toggle-row">
+              <button class="type-btn active" data-type="income"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 12V4M4 8l4-4 4 4"/></svg>Income</button>
+              <button class="type-btn" data-type="expense"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 4v8M4 8l4 4 4-4"/></svg>Expense</button>
+              <div class="type-slider" id="typeSlider"></div>
+            </div>
+            <div class="amount-row">
+              <span class="amt-prefix" id="amtPrefix">₹</span>
+              <input class="amt-inp" id="txAmount" type="number" placeholder="0.00" min="0.01" step="0.01" autocomplete="off"/>
+            </div>
+            <div class="form-grid">
+              <div class="fg span2"><label class="fl">Description</label><input class="fi" id="txDesc" type="text" placeholder="What was this for?" maxlength="80" autocomplete="off"/></div>
+              <div class="fg"><label class="fl">Date</label><input class="fi" id="txDate" type="date"/></div>
+              <div class="fg"><label class="fl">Category</label><select class="fi" id="txCat"><option value="General">General</option><option value="Food">🍜 Food</option><option value="Transport">🚌 Transport</option><option value="Housing">🏠 Housing</option><option value="Health">💊 Health</option><option value="Shopping">🛍️ Shopping</option><option value="Entertainment">🎬 Entertainment</option><option value="Salary">💼 Salary</option><option value="Freelance">💻 Freelance</option><option value="Investment">📈 Investment</option><option value="Education">📚 Education</option><option value="Utilities">⚡ Utilities</option><option value="Other">Other</option></select></div>
+              <div class="fg span2"><label class="fl">Notes <span class="fl-opt">optional</span></label><textarea class="fi fi-area" id="txNotes" placeholder="Any extra details…" rows="2" maxlength="200"></textarea></div>
+              <div class="fg span2">
+                <div class="rec-row">
+                  <label class="sw-label"><input type="checkbox" id="txRecurring" class="sw-inp"/><span class="sw-track"><span class="sw-thumb"></span></span><span>Recurring</span></label>
+                  <select class="fi rec-freq" id="txFreq" style="display:none"><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly" selected>Monthly</option></select>
+                </div>
+              </div>
+            </div>
+            <p class="form-err" id="formError"></p>
+            <button class="submit-btn income-mode" id="submitBtn">
+              <span id="submitLabel">Add Income</span>
+              <div class="submit-spinner" id="submitSpinner" style="display:none"></div>
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12M10 4l6 6-6 6"/></svg>
+            </button>
+          </div>
+          <div class="add-sidebar">
+            <div class="add-side-card"><h4>Quick Stats</h4><div id="quickStatsList"></div></div>
+            <div class="add-side-card"><h4>Tips</h4><ul class="tips-list"><li><kbd>Enter</kbd> to submit</li><li>Enable recurring for auto-repeat</li><li>Set budgets to track limits</li><li>Data synced to Firebase cloud</li></ul></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section class="view" id="view-settings">
+        <div class="view-header"><div><p class="view-eye">Preferences</p><h1 class="view-title">Settings</h1></div></div>
+        <div class="settings-layout">
+          <nav class="settings-nav">
+            <button class="stab-btn active" data-stab="profile">Profile</button>
+            <button class="stab-btn" data-stab="appearance">Appearance</button>
+            <button class="stab-btn" data-stab="security">Security</button>
+            <button class="stab-btn" data-stab="notifications">Notifications</button>
+            <button class="stab-btn" data-stab="data">Data</button>
+          </nav>
+          <div class="settings-content">
+            <div class="stab active" id="stab-profile">
+              <h3 class="stab-title">Profile Management</h3>
+              <div class="settings-avatar-row"><div class="settings-avatar" id="settingsAvatar">A</div><div><button class="btn-secondary">Change Photo</button><p class="sh">JPG, PNG. Max 2MB</p></div></div>
+              <div class="settings-form">
+                <div class="sf"><label>Full Name</label><input type="text" class="fi" id="settingsName"/></div>
+                <div class="sf"><label>Email</label><input type="email" class="fi" id="settingsEmail" readonly/></div>
+                <div class="sf"><label>Account Type</label><input type="text" class="fi" value="Premium ✦" readonly/></div>
+                <button class="btn-primary" id="saveProfileBtn">Save Changes</button>
+              </div>
+            </div>
+            <div class="stab" id="stab-appearance">
+              <h3 class="stab-title">Appearance</h3>
+              <div class="theme-options">
+                <div class="theme-opt active" data-theme-opt="dark"><div class="theme-preview dark-prev"></div><span>Dark</span></div>
+                <div class="theme-opt" data-theme-opt="light"><div class="theme-preview light-prev"></div><span>Light</span></div>
+              </div>
+              <div class="sf" style="margin-top:20px"><label>Accent Color</label>
+                <div class="accent-colors">
+                  <button class="accent-dot active" data-accent="#8B5CF6" style="background:#8B5CF6"></button>
+                  <button class="accent-dot" data-accent="#EC4899" style="background:#EC4899"></button>
+                  <button class="accent-dot" data-accent="#06B6D4" style="background:#06B6D4"></button>
+                  <button class="accent-dot" data-accent="#10B981" style="background:#10B981"></button>
+                  <button class="accent-dot" data-accent="#F59E0B" style="background:#F59E0B"></button>
+                </div>
+              </div>
+            </div>
+            <div class="stab" id="stab-security">
+              <h3 class="stab-title">Security</h3>
+              <div class="settings-form">
+                <div class="sf"><label>New Password</label><input type="password" class="fi" id="newPassword" placeholder="••••••••"/></div>
+                <div class="sf"><label>Confirm Password</label><input type="password" class="fi" id="confirmPassword" placeholder="••••••••"/></div>
+                <button class="btn-primary" id="updatePasswordBtn">Update Password</button>
+              </div>
+              <div class="stab-sep"></div>
+              <h4 class="stab-sub">Active Session</h4>
+              <div class="session-card"><div><p class="session-dev">Current Browser Session</p><p class="session-loc" id="sessionEmail">—</p></div><span class="session-badge active">Active</span></div>
+            </div>
+            <div class="stab" id="stab-notifications">
+              <h3 class="stab-title">Notifications</h3>
+              <div class="notif-settings-list">
+                <div class="ns-row"><div><p class="ns-t">Budget Alerts</p><p class="ns-s">Notify when near budget limit</p></div><label class="sw-label"><input type="checkbox" class="sw-inp" checked/><span class="sw-track"><span class="sw-thumb"></span></span></label></div>
+                <div class="ns-row"><div><p class="ns-t">Goal Milestones</p><p class="ns-s">Celebrate savings achievements</p></div><label class="sw-label"><input type="checkbox" class="sw-inp" checked/><span class="sw-track"><span class="sw-thumb"></span></span></label></div>
+                <div class="ns-row"><div><p class="ns-t">Recurring Reminders</p><p class="ns-s">Alert before auto-applying</p></div><label class="sw-label"><input type="checkbox" class="sw-inp"/><span class="sw-track"><span class="sw-thumb"></span></span></label></div>
+              </div>
+            </div>
+            <div class="stab" id="stab-data">
+              <h3 class="stab-title">Data Management</h3>
+              <div class="data-cards">
+                <div class="data-card"><h4>Export Data</h4><p>Download all transactions as CSV</p><button class="btn-secondary" id="settingsExportBtn">Export CSV</button></div>
+                <div class="data-card danger-card"><h4>Clear All Data</h4><p>Permanently delete all your transactions, budgets and goals from Firebase. Cannot be undone.</p><button class="btn-danger" id="settingsClearBtn">Clear All Data</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Mobile Nav -->
+  <nav class="mobile-nav" id="mobileNav">
+    <button class="mnav-btn active" data-view="dashboard"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="2" y="2" width="7" height="7" rx="1.5"/><rect x="11" y="2" width="7" height="7" rx="1.5"/><rect x="2" y="11" width="7" height="7" rx="1.5"/><rect x="11" y="11" width="7" height="7" rx="1.5"/></svg><span>Home</span></button>
+    <button class="mnav-btn" data-view="analytics"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 14l4-5 3 3 4-6 3 3"/></svg><span>Analytics</span></button>
+    <button class="mnav-btn mnav-add" data-view="add"><div class="mnav-add-ring"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M10 4v12M4 10h12"/></svg></div></button>
+    <button class="mnav-btn" data-view="transactions"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="14" height="13" rx="2"/><path d="M7 8h6M7 11h4"/></svg><span>History</span></button>
+    <button class="mnav-btn" data-view="budgets"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 10h16M6 6h8M4 14h12"/></svg><span>Budgets</span></button>
+  </nav>
+
+  <!-- Delete Modal -->
+  <div class="modal-overlay" id="deleteModal">
+    <div class="modal"><div class="modal-icon danger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="3,6 5,6 21,6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg></div><p class="modal-title">Delete?</p><p class="modal-sub">This action cannot be undone.</p><div class="modal-btns"><button class="modal-cancel" id="deleteCancel">Cancel</button><button class="modal-confirm" id="deleteConfirm">Delete</button></div></div>
+  </div>
+
+  <!-- Budget Modal -->
+  <div class="modal-overlay" id="budgetModal">
+    <div class="modal modal-wide"><p class="modal-title">Set Budget Limit</p><p class="modal-sub">Monthly spending cap for a category</p>
+    <div class="modal-form">
+      <div class="fg"><label class="fl">Category</label><select class="fi" id="budgetCat"><option value="Food">🍜 Food</option><option value="Transport">🚌 Transport</option><option value="Housing">🏠 Housing</option><option value="Health">💊 Health</option><option value="Shopping">🛍️ Shopping</option><option value="Entertainment">🎬 Entertainment</option><option value="Education">📚 Education</option><option value="Utilities">⚡ Utilities</option><option value="General">General</option><option value="Other">Other</option></select></div>
+      <div class="fg"><label class="fl">Monthly Limit (₹)</label><input type="number" class="fi" id="budgetLimit" placeholder="e.g. 5000" min="1"/></div>
+    </div>
+    <div class="modal-btns"><button class="modal-cancel" id="budgetCancel">Cancel</button><button class="modal-confirm" id="budgetConfirm" style="background:linear-gradient(135deg,#8B5CF6,#EC4899)">Save Budget</button></div>
+    </div>
+  </div>
+
+  <!-- Goal Modal -->
+  <div class="modal-overlay" id="goalModal">
+    <div class="modal modal-wide"><p class="modal-title">New Savings Goal</p><p class="modal-sub">Set a target amount and deadline</p>
+    <div class="modal-form">
+      <div class="fg"><label class="fl">Goal Name</label><input type="text" class="fi" id="goalName" placeholder="e.g. Emergency Fund"/></div>
+      <div class="fg"><label class="fl">Target Amount (₹)</label><input type="number" class="fi" id="goalTarget" placeholder="e.g. 50000" min="1"/></div>
+      <div class="fg"><label class="fl">Deadline</label><input type="date" class="fi" id="goalDeadline"/></div>
+      <div class="fg"><label class="fl">Emoji</label><input type="text" class="fi" id="goalEmoji" value="🎯" maxlength="2"/></div>
+    </div>
+    <div class="modal-btns"><button class="modal-cancel" id="goalCancel">Cancel</button><button class="modal-confirm" id="goalConfirm" style="background:linear-gradient(135deg,#8B5CF6,#EC4899)">Create Goal</button></div>
+    </div>
+  </div>
+
+</div><!-- end appScreen -->
+
+<div class="toast" id="toast"><span class="toast-dot" id="toastDot"></span><span id="toastMsg"></span></div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
