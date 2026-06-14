@@ -7,11 +7,66 @@
 <link rel="stylesheet" href="style.css"/>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+/* ── PASSWORD TOGGLE ── */
+.pw-wrap {
+  position: relative;
+}
+.pw-wrap input {
+  width: 100%;
+  padding-right: 42px !important;
+}
+.pw-eye {
+  position: absolute;
+  right: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--text-3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  border-radius: 5px;
+  transition: color 0.15s;
+}
+.pw-eye:hover { color: var(--text); }
+.pw-eye svg { width: 15px; height: 15px; stroke-width: 1.8; }
+
+/* ── PHOTO UPLOAD ── */
+.settings-avatar-wrap {
+  position: relative;
+  display: inline-block;
+}
+.settings-avatar-wrap .photo-overlay {
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  background: rgba(0,0,0,0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.2s;
+  cursor: pointer;
+}
+.settings-avatar-wrap:hover .photo-overlay { opacity: 1; }
+.photo-overlay svg { width: 22px; height: 22px; stroke: #fff; stroke-width: 1.8; }
+.settings-avatar-img {
+  width: 64px; height: 64px;
+  border-radius: 16px;
+  object-fit: cover;
+  display: none;
+}
+</style>
 </head>
 <body>
 
 <!-- ═══════════════════════════════════════════
-     AUTH SCREEN  (shown before login)
+     AUTH SCREEN
 ═══════════════════════════════════════════ -->
 <div class="auth-screen" id="authScreen">
   <div class="auth-bg">
@@ -57,9 +112,19 @@
         <label>Email address</label>
         <input type="email" id="loginEmail" placeholder="you@example.com" autocomplete="email"/>
       </div>
+
+      <!-- PASSWORD WITH EYE TOGGLE -->
       <div class="auth-field">
         <label>Password</label>
-        <input type="password" id="loginPassword" placeholder="••••••••" autocomplete="current-password"/>
+        <div class="pw-wrap">
+          <input type="password" id="loginPassword" placeholder="••••••••" autocomplete="current-password"/>
+          <button type="button" class="pw-eye" onclick="togglePw('loginPassword', this)" tabindex="-1" title="Show/hide password">
+            <svg id="loginPasswordEye" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="12" cy="12" r="3" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
         <button class="forgot-btn" onclick="showForgot()">Forgot password?</button>
       </div>
 
@@ -98,13 +163,33 @@
         <label>Email address</label>
         <input type="email" id="signupEmail" placeholder="you@example.com" autocomplete="email"/>
       </div>
+
+      <!-- SIGNUP PASSWORD WITH EYE -->
       <div class="auth-field">
         <label>Password <span class="auth-hint">(min 6 characters)</span></label>
-        <input type="password" id="signupPassword" placeholder="Create a strong password" autocomplete="new-password"/>
+        <div class="pw-wrap">
+          <input type="password" id="signupPassword" placeholder="Create a strong password" autocomplete="new-password"/>
+          <button type="button" class="pw-eye" onclick="togglePw('signupPassword', this)" tabindex="-1" title="Show/hide password">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="12" cy="12" r="3" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
       </div>
+
+      <!-- CONFIRM PASSWORD WITH EYE -->
       <div class="auth-field">
         <label>Confirm Password</label>
-        <input type="password" id="signupConfirm" placeholder="Repeat your password" autocomplete="new-password"/>
+        <div class="pw-wrap">
+          <input type="password" id="signupConfirm" placeholder="Repeat your password" autocomplete="new-password"/>
+          <button type="button" class="pw-eye" onclick="togglePw('signupConfirm', this)" tabindex="-1" title="Show/hide password">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="12" cy="12" r="3" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
       </div>
 
       <p class="auth-error" id="signupError"></p>
@@ -156,7 +241,7 @@
 </div>
 
 <!-- ═══════════════════════════════════════════
-     MAIN APP  (shown after login)
+     MAIN APP
 ═══════════════════════════════════════════ -->
 <div class="app-screen" id="appScreen" style="display:none">
   <canvas id="particleCanvas"></canvas>
@@ -453,7 +538,31 @@
           <div class="settings-content">
             <div class="stab active" id="stab-profile">
               <h3 class="stab-title">Profile Management</h3>
-              <div class="settings-avatar-row"><div class="settings-avatar" id="settingsAvatar">A</div><div><button class="btn-secondary">Change Photo</button><p class="sh">JPG, PNG. Max 2MB</p></div></div>
+
+              <!-- PHOTO UPLOAD SECTION -->
+              <div class="settings-avatar-row">
+                <div class="settings-avatar-wrap">
+                  <!-- Shows initials when no photo -->
+                  <div class="settings-avatar" id="settingsAvatar">A</div>
+                  <!-- Shows actual photo when uploaded -->
+                  <img class="settings-avatar-img" id="settingsAvatarImg" src="" alt="Profile photo"/>
+                  <!-- Hover overlay to trigger upload -->
+                  <div class="photo-overlay" onclick="document.getElementById('photoFileInput').click()" title="Change photo">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                      <circle cx="12" cy="13" r="4"/>
+                    </svg>
+                  </div>
+                </div>
+                <!-- Hidden file input -->
+                <input type="file" id="photoFileInput" accept="image/jpeg,image/png,image/webp" style="display:none" onchange="handlePhotoUpload(event)"/>
+                <div>
+                  <button class="btn-secondary" onclick="document.getElementById('photoFileInput').click()">Change Photo</button>
+                  <p class="sh">JPG, PNG. Max 2MB</p>
+                  <p class="sh" id="photoStatus"></p>
+                </div>
+              </div>
+
               <div class="settings-form">
                 <div class="sf"><label>Full Name</label><input type="text" class="fi" id="settingsName"/></div>
                 <div class="sf"><label>Email</label><input type="email" class="fi" id="settingsEmail" readonly/></div>
@@ -480,8 +589,32 @@
             <div class="stab" id="stab-security">
               <h3 class="stab-title">Security</h3>
               <div class="settings-form">
-                <div class="sf"><label>New Password</label><input type="password" class="fi" id="newPassword" placeholder="••••••••"/></div>
-                <div class="sf"><label>Confirm Password</label><input type="password" class="fi" id="confirmPassword" placeholder="••••••••"/></div>
+                <!-- NEW PASSWORD WITH EYE -->
+                <div class="sf">
+                  <label>New Password</label>
+                  <div class="pw-wrap">
+                    <input type="password" class="fi" id="newPassword" placeholder="••••••••" style="padding-right:42px"/>
+                    <button type="button" class="pw-eye" onclick="togglePw('newPassword', this)" tabindex="-1" title="Show/hide password">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" stroke-linecap="round" stroke-linejoin="round"/>
+                        <circle cx="12" cy="12" r="3" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+                <!-- CONFIRM PASSWORD WITH EYE -->
+                <div class="sf">
+                  <label>Confirm Password</label>
+                  <div class="pw-wrap">
+                    <input type="password" class="fi" id="confirmPassword" placeholder="••••••••" style="padding-right:42px"/>
+                    <button type="button" class="pw-eye" onclick="togglePw('confirmPassword', this)" tabindex="-1" title="Show/hide password">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" stroke-linecap="round" stroke-linejoin="round"/>
+                        <circle cx="12" cy="12" r="3" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
                 <button class="btn-primary" id="updatePasswordBtn">Update Password</button>
               </div>
               <div class="stab-sep"></div>
@@ -551,6 +684,121 @@
 </div><!-- end appScreen -->
 
 <div class="toast" id="toast"><span class="toast-dot" id="toastDot"></span><span id="toastMsg"></span></div>
+
+<!-- ═══════════════════════════════════════════
+     INLINE JS — Password toggle + Photo upload
+     (runs before app.js module, safe globals)
+═══════════════════════════════════════════ -->
+<script>
+/* ── EYE ICON SVGs ── */
+const EYE_OPEN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+  <circle cx="12" cy="12" r="3"/>
+</svg>`;
+
+const EYE_CLOSED = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+  <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+  <line x1="1" y1="1" x2="23" y2="23"/>
+</svg>`;
+
+/* Toggle password visibility */
+function togglePw(inputId, btn) {
+  const input = document.getElementById(inputId);
+  if (!input) return;
+  const isHidden = input.type === 'password';
+  input.type = isHidden ? 'text' : 'password';
+  btn.innerHTML = isHidden ? EYE_CLOSED : EYE_OPEN;
+  btn.style.color = isHidden ? 'var(--primary)' : '';
+  input.focus();
+}
+
+/* Handle profile photo upload */
+function handlePhotoUpload(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  const status = document.getElementById('photoStatus');
+
+  // Validate size (2MB max)
+  if (file.size > 2 * 1024 * 1024) {
+    if (status) status.textContent = '❌ File too large. Max 2MB.';
+    if (status) status.style.color = 'var(--danger)';
+    return;
+  }
+
+  // Validate type
+  if (!['image/jpeg','image/png','image/webp'].includes(file.type)) {
+    if (status) status.textContent = '❌ Only JPG, PNG, WebP allowed.';
+    if (status) status.style.color = 'var(--danger)';
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const dataUrl = e.target.result;
+
+    // Show image, hide initials div
+    const avatarDiv = document.getElementById('settingsAvatar');
+    const avatarImg = document.getElementById('settingsAvatarImg');
+    if (avatarImg) {
+      avatarImg.src = dataUrl;
+      avatarImg.style.display = 'block';
+    }
+    if (avatarDiv) avatarDiv.style.display = 'none';
+
+    // Also update sidebar + topbar avatars with the image
+    updateAvatarsWithPhoto(dataUrl);
+
+    // Save to localStorage so it persists across page reloads
+    try {
+      localStorage.setItem('flowt_profile_photo', dataUrl);
+    } catch(e) {
+      // localStorage full — still works for this session
+    }
+
+    if (status) {
+      status.textContent = '✅ Photo updated!';
+      status.style.color = 'var(--income)';
+      setTimeout(() => { if(status) status.textContent = ''; }, 3000);
+    }
+  };
+  reader.readAsDataURL(file);
+}
+
+/* Replace text-avatar elements with an img tag */
+function updateAvatarsWithPhoto(dataUrl) {
+  const ids = ['sidebarAvatar','topbarAvatar','ppAvatar'];
+  ids.forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    // Check if already has img inside
+    let img = el.querySelector('img.avatar-photo');
+    if (!img) {
+      img = document.createElement('img');
+      img.className = 'avatar-photo';
+      img.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:inherit;';
+      el.innerHTML = '';
+      el.appendChild(img);
+    }
+    img.src = dataUrl;
+  });
+}
+
+/* Restore photo on page load */
+document.addEventListener('DOMContentLoaded', () => {
+  const saved = localStorage.getItem('flowt_profile_photo');
+  if (saved) {
+    // Restore settings page avatar
+    const avatarDiv = document.getElementById('settingsAvatar');
+    const avatarImg = document.getElementById('settingsAvatarImg');
+    if (avatarImg) { avatarImg.src = saved; avatarImg.style.display = 'block'; }
+    if (avatarDiv) avatarDiv.style.display = 'none';
+    // Restore other avatars after slight delay (let app.js init first)
+    setTimeout(() => updateAvatarsWithPhoto(saved), 1200);
+  }
+});
+</script>
 
 <script type="module" src="app.js"></script>
 </body>
